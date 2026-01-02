@@ -11,6 +11,22 @@ struct HomeView: View {
     @EnvironmentObject var sessionManger: SessionManager
     @StateObject private var viewModel = HomeViewModel()
     
+    fileprivate func RecipeRow(recipe: Recipe) -> some View {
+        VStack(alignment: .leading) {
+            Image(recipe.image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: itemWidth, height: itemHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipped()
+            
+            Text(recipe.name)
+                .lineLimit(1)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.black)
+        }
+    }
+    
     let spacing: CGFloat = 5
     let padding: CGFloat = 5
     
@@ -26,44 +42,18 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             VStack {
-                HStack(spacing: spacing) {
-                    VStack(alignment: .leading) {
-                        Image(Recipe.mockReceipes[0].image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: itemWidth, height: itemHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .clipped()
-                        
-                        Text(Recipe.mockReceipes[0].name)
-                            .lineLimit(1)
-                            .font(.system(size: 15, weight: .semibold))
-                    }
-                    VStack(alignment: .leading) {
-                        Image(Recipe.mockReceipes[1].image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: itemWidth, height: itemHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .clipped()
-                        Text(Recipe.mockReceipes[1].name)
-                            .lineLimit(1)
-                            .font(.system(size: 15, weight: .semibold))
-
-                    }
-                    VStack(alignment: .leading) {
-                        Image(Recipe.mockReceipes[2].image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: itemWidth, height: itemHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .clipped()
-                        
-                        Text(Recipe.mockReceipes[2].name)
-                            .lineLimit(1)
-                            .font(.system(size: 15, weight: .semibold))
+                ScrollView(.horizontal) {
+                    HStack(spacing: spacing) {
+                        ForEach(0...5, id: \.self) { index in
+                            NavigationLink {
+                                RecipeDetailView(recipe: Recipe.mockReceipes[index])
+                            } label: {
+                                RecipeRow(recipe: Recipe.mockReceipes[index])
+                            }
+                        }
                     }
                 }
+                .scrollIndicators(.hidden)
                 .padding(.horizontal, padding)
                 Spacer()
             }
