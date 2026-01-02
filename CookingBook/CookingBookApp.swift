@@ -11,7 +11,7 @@ import SwiftUI
 struct CookingBookApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeView()
         }
     }
 }
