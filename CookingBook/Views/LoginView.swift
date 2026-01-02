@@ -9,6 +9,7 @@ import SwiftUI
 
 struct LoginView: View {
     @ObservedObject var viewModel = LoginViewModel()
+    @EnvironmentObject var sessionManager: SessionManager
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -25,7 +26,7 @@ struct LoginView: View {
             PasswordComponentView(showPassword: $viewModel.showPassword, password: $viewModel.password)
             
             Button {
-                //MARK: - TODO - Login Button
+                sessionManager.sessionState = .loggedIn
             } label: {
                 Text("Login")
                     .aligned(.center)
@@ -57,5 +58,6 @@ struct LoginView: View {
 
 #Preview {
     LoginView()
+        .environmentObject(SessionManager())
 }
 

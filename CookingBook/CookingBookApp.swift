@@ -9,9 +9,19 @@ import SwiftUI
 
 @main
 struct CookingBookApp: App {
+    @StateObject var sessionManager = SessionManager()
+    
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            switch sessionManager.sessionState {
+            case .loggedIn:
+                HomeView()
+                    .environmentObject(sessionManager)
+                
+            case .loggedOut:
+                LoginView()
+                    .environmentObject(sessionManager)
+            }
         }
     }
 }
