@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct HomeView: View {
-    @EnvironmentObject var sessionManger: SessionManager
-    @StateObject private var viewModel = HomeViewModel()
+    @Environment(SessionManager.self) var sessionManger: SessionManager
+    @State private var viewModel = HomeViewModel()
     
     fileprivate func RecipeRow(recipe: Recipe) -> some View {
         VStack(alignment: .leading) {
@@ -56,6 +56,15 @@ struct HomeView: View {
                 .scrollIndicators(.hidden)
                 .padding(.horizontal, padding)
                 Spacer()
+                
+                Button {
+                    viewModel.showAddRecipeView = true
+                } label: {
+                    Text("Add Recipe")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.horizontal)
+                .padding(.bottom, 40)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -77,10 +86,13 @@ struct HomeView: View {
                 }
             }
         }
+        .sheet(isPresented: $viewModel.showAddRecipeView) {
+            AddRecipeView()
+        }
     }
 }
 
 #Preview {
     HomeView()
-        .environmentObject(SessionManager())
+        .environment(SessionManager())
 }

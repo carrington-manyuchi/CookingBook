@@ -5,8 +5,10 @@
 //  Created by Manyuchi, Carrington C on 2026/01/02.
 //
 
-import Foundation
+import SwiftUI
 
-class HomeViewModel: ObservableObject {
-    @Published var showSignOutAlert: Bool = false
+@Observable
+class HomeViewModel {
+    var showSignOutAlert: Bool = false
+    var showAddRecipeView = false
 }

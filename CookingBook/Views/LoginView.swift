@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct LoginView: View {
-    @ObservedObject var viewModel = LoginViewModel()
-    @EnvironmentObject var sessionManager: SessionManager
+    @State var viewModel = LoginViewModel()
+    @Environment(SessionManager.self) var sessionManager: SessionManager
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -29,13 +29,9 @@ struct LoginView: View {
                 sessionManager.sessionState = .loggedIn
             } label: {
                 Text("Login")
-                    .aligned(.center)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(12)
-                    .background(.green)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    
             }
+            .buttonStyle(PrimaryButtonStyle())
             
             HStack {
                 Text("Don't have an account?")
@@ -58,6 +54,6 @@ struct LoginView: View {
 
 #Preview {
     LoginView()
-        .environmentObject(SessionManager())
+        .environment(SessionManager())
 }
 

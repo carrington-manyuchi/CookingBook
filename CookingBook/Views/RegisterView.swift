@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct RegisterView: View {
-    @StateObject private var viewModel: RegisterViewModel = .init()
+    @State private var viewModel: RegisterViewModel = .init()
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
@@ -36,13 +36,8 @@ struct RegisterView: View {
                 //MARK: - TODO - Login Button
             } label: {
                 Text("Register")
-                    .aligned(.center)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(12)
-                    .background(.green)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
+            .buttonStyle(PrimaryButtonStyle())
             
             HStack {
                 Text("Already have an account?")

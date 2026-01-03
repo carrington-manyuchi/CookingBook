@@ -7,6 +7,7 @@
 
 import Foundation
 
-class SessionManager: ObservableObject {
-    @Published var sessionState: SessionState = .loggedIn
+@Observable
+class SessionManager {
+    var sessionState: SessionState = .loggedIn
 }

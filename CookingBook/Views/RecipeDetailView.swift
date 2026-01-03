@@ -17,7 +17,6 @@ struct RecipeDetailView: View {
                 .scaledToFill()
                 .frame(height: 250)
                 .clipped()
-            
             VStack {
                 HStack {
                     Text(recipe.name)
@@ -36,7 +35,6 @@ struct RecipeDetailView: View {
             }
             .padding()
             Spacer()
-            
         }
     }
 }
