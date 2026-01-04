@@ -12,43 +12,58 @@ struct LoginView: View {
     @Environment(SessionManager.self) var sessionManager: SessionManager
     
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("Email")
-                .font(.system(size: 15))
-            
-            TextField("Enter your email", text: $viewModel.email)
-                .keyboardType(.emailAddress)
-                .textFieldStyle(AuthTextFieldStyle())
-            
-            Text("Password")
-                .font(.system(size: 15))
-            
-            PasswordComponentView(showPassword: $viewModel.showPassword, password: $viewModel.password)
-            
-            Button {
-                sessionManager.sessionState = .loggedIn
-            } label: {
-                Text("Login")
-                    
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            
-            HStack {
-                Text("Don't have an account?")
-                    .font(.system(size: 14))
+        ZStack {
+            VStack(alignment: .leading) {
+                Text("Email")
+                    .font(.system(size: 15))
+                
+                TextField("Enter your email", text: $viewModel.email)
+                    .keyboardType(.emailAddress)
+                    .textFieldStyle(AuthTextFieldStyle())
+                
+                Text("Password")
+                    .font(.system(size: 15))
+                
+                PasswordComponentView(showPassword: $viewModel.showPassword, password: $viewModel.password)
                 
                 Button {
-                    viewModel.presentRegisterView = true
+                    Task {
+                        if let user = await viewModel.login() {
+                            sessionManager.currentUser = user
+                            sessionManager.sessionState = .loggedIn
+                        }
+                    }
                 } label: {
-                    Text("Register Now")
-                        .font(.system(size: 14, weight: .semibold))
+                    Text("Login")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                
+                HStack {
+                    Text("Don't have an account?")
+                        .font(.system(size: 14))
+                    
+                    Button {
+                        viewModel.presentRegisterView = true
+                    } label: {
+                        Text("Register Now")
+                            .font(.system(size: 14, weight: .semibold))
+                    }
                 }
             }
+            .fullScreenCover(isPresented: $viewModel.presentRegisterView, content: {
+                RegisterView()
+            })
+            .padding(.horizontal)
+            
+            if viewModel.isLoading {
+                LoadingComponentView()
+            }
+        }.alert("Error", isPresented: $viewModel.presentAlert) {
+            
+        } message: {
+            Text(viewModel.errorMessage)
         }
-        .fullScreenCover(isPresented: $viewModel.presentRegisterView, content: {
-            RegisterView()
-        })
-        .padding(.horizontal)
+
     }
 }
 

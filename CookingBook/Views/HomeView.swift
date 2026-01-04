@@ -77,8 +77,11 @@ struct HomeView: View {
                 }
             }
             .alert("Are you sure you want to logout?", isPresented: $viewModel.showSignOutAlert) {
+                
                 Button("Sign Out", role: .destructive) {
-                    sessionManger.sessionState = .loggedOut
+                    if viewModel.signOut() {
+                        sessionManger.sessionState = .loggedOut
+                    }
                 }
                 
                 Button("Cancel", role: .cancel) {
