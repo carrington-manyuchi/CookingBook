@@ -13,99 +13,106 @@ struct AddRecipeView: View {
     @StateObject var imageLoaderViewModel = ImageLoaderViewModel()
     
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("What's new")
-                .font(.system(size: 26, weight: .bold))
-            
-            ZStack {
+        ZStack {
+            VStack(alignment: .leading) {
+                Text("What's new")
+                    .font(.system(size: 26, weight: .bold))
+                
                 ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(.primaryFormEntry)
-                        .frame(height: 200)
-                    Image(systemName: "photo.fill")
-                }
-                if let  displayedRecipeImage = viewModel.displayedRecipeImage {
-                    displayedRecipeImage
-                        .resizable()
-                        .scaledToFill()
-                        .frame(height: 200)
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                        .clipped()
-                }
-            }
-            .onTapGesture {
-                viewModel.showImageOptions = true
-            }
-            
-            Text("Recipe Name")
-                .font(.system(size: 15, weight: .semibold))
-                .padding(.top, 20)
-
-            TextField("", text: $viewModel.recipeName)
-                .textFieldStyle(CapsuleTextFieldStyle())
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-            
-            Text("Preparation Time")
-                .font(.system(size: 15, weight: .semibold))
-                .padding(.top)
-            
-            
-            Picker(selection: $viewModel.preparationTime) {
-                ForEach(0...120, id: \.self) { time in
-                   if time % 5 == 0 {
-                       Text("\(time) minutes")
-                           .tag(time)
-                           .font(.system(size: 15))
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(.primaryFormEntry)
+                            .frame(height: 200)
+                        Image(systemName: "photo.fill")
+                    }
+                    if let  displayedRecipeImage = viewModel.displayedRecipeImage {
+                        displayedRecipeImage
+                            .resizable()
+                            .scaledToFill()
+                            .frame(height: 200)
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .clipped()
                     }
                 }
-            } label: {
-                Text("Prep Time")
-            }
-            
-            Text("Cooking Instructions")
-                .font(.system(size: 15, weight: .semibold))
-                .padding(.top)
-            
-            TextEditor(text: $viewModel.instructions)
-                .frame(height: 150)
-                .background(.primaryFormEntry)
-                .scrollContentBackground(.hidden)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-            
-            Button {
+                .onTapGesture {
+                    viewModel.showImageOptions = true
+                }
                 
-            } label: {
-                Text("Add recipe")
+                Text("Recipe Name")
+                    .font(.system(size: 15, weight: .semibold))
+                    .padding(.top, 20)
+                
+                TextField("", text: $viewModel.recipeName)
+                    .textFieldStyle(CapsuleTextFieldStyle())
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                
+                Text("Preparation Time")
+                    .font(.system(size: 15, weight: .semibold))
+                    .padding(.top)
+                
+                
+                Picker(selection: $viewModel.preparationTime) {
+                    ForEach(0...120, id: \.self) { time in
+                        if time % 5 == 0 {
+                            Text("\(time) minutes")
+                                .tag(time)
+                                .font(.system(size: 15))
+                        }
+                    }
+                } label: {
+                    Text("Prep Time")
+                }
+                
+                Text("Cooking Instructions")
+                    .font(.system(size: 15, weight: .semibold))
+                    .padding(.top)
+                
+                TextEditor(text: $viewModel.instructions)
+                    .frame(height: 150)
+                    .background(.primaryFormEntry)
+                    .scrollContentBackground(.hidden)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                
+                Button {
+                    Task {
+                        await viewModel.addRecipe()
+                    }
+                } label: {
+                    Text("Add recipe")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                Spacer()
             }
-            .buttonStyle(PrimaryButtonStyle())
-            Spacer()
-        }
-        .padding(.horizontal)
-        .photosPicker(isPresented: $viewModel.showLibrary, selection: $imageLoaderViewModel.imageSelection, matching: .images, photoLibrary: .shared())
-        .onChange(of: imageLoaderViewModel.imageToUpload, { oldValue, newValue in
-            if let newValue = newValue {
-                viewModel.displayedRecipeImage = Image(uiImage: newValue)
-                viewModel.recipeImage = newValue
+            .padding(.horizontal)
+            .photosPicker(isPresented: $viewModel.showLibrary, selection: $imageLoaderViewModel.imageSelection, matching: .images, photoLibrary: .shared())
+            .onChange(of: imageLoaderViewModel.imageToUpload, { oldValue, newValue in
+                if let newValue = newValue {
+                    viewModel.displayedRecipeImage = Image(uiImage: newValue)
+                    viewModel.recipeImage = newValue
+                }
+            })
+            .confirmationDialog("Upload an image to your recipe", isPresented: $viewModel.showImageOptions, titleVisibility: .visible) {
+                Button {
+                    viewModel.showLibrary = true
+                } label: {
+                    Text("Upload from library")
+                }
+                
+                Button {
+                    viewModel.showCamera = true
+                } label: {
+                    Text("Upload from camera")
+                }
             }
-        })
-        .confirmationDialog("Upload an image to your recipe", isPresented: $viewModel.showImageOptions, titleVisibility: .visible) {
-            Button {
-                viewModel.showLibrary = true
-            } label: {
-                Text("Upload from library")
+            .fullScreenCover(isPresented: $viewModel.showCamera) {
+                CameraPicker { image in
+                    viewModel.displayedRecipeImage =  Image(uiImage: image)
+                    viewModel.recipeImage = image
+                }
             }
-            
-            Button {
-                viewModel.showCamera = true
-            } label: {
-                Text("Upload from camera")
-            }
-        }
-        .fullScreenCover(isPresented: $viewModel.showCamera) {
-            CameraPicker { image in
-                viewModel.displayedRecipeImage =  Image(uiImage: image)
-                viewModel.recipeImage = image
+            if viewModel.isupLoading {
+                ProgressComponentView(value: $viewModel.uploadProgress)
             }
         }
     }
